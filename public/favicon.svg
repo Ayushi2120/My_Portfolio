@@ -1,0 +1,33 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="64" height="64" rx="14" fill="#08090A" />
+  <defs>
+    <linearGradient id="favMetal" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F1EB" />
+      <stop offset="32%" stop-color="#D97736" />
+      <stop offset="70%" stop-color="#B96D42" />
+      <stop offset="100%" stop-color="#96552F" />
+    </linearGradient>
+    <linearGradient id="favOrbit" x1="6" y1="48" x2="58" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F1EB" />
+      <stop offset="50%" stop-color="#D97736" />
+      <stop offset="100%" stop-color="#B96D42" />
+    </linearGradient>
+  </defs>
+  <!-- Simplified A -->
+  <path
+    d="M11 49L28.5 14L41.5 49H35.5L28.2 26.5L18.5 49H11Z"
+    fill="url(#favMetal)"
+  />
+  <!-- Interlocked P -->
+  <path
+    d="M33.5 16H45.5C51.8 16 55.5 19.6 55.5 25.2C55.5 30.8 51.8 34.4 45.5 34.4H24.5L27 29.8H44.6C48 29.8 50.2 27.9 50.2 25.2C50.2 22.5 48 20.6 44.6 20.6H35.8L33.5 16Z"
+    fill="url(#favMetal)"
+  />
+  <!-- Orbital metallic curve -->
+  <path
+    d="M7 44C17 33 36 25 57 20"
+    stroke="url(#favOrbit)"
+    stroke-width="2.4"
+    stroke-linecap="round"
+  />
+</svg>
