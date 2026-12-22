@@ -474,7 +474,7 @@ export const APPLIED_SKILLS_DATA: CertificationItem[] = [
     emoji: '💻',
     title: 'Get Started with Classes, Properties & Methods',
     issuer: 'C# Fundamentals',
-    assetPath: '/Applied Skills/C#.png',
+    assetPath: '/Applied Skills/CSharp.png',
   },
   {
     id: 'entra',
