@@ -258,7 +258,6 @@ export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) 
   const [dragOffset, setDragOffset] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const dragStartX = useRef<number | null>(null);
-  const lastWheelRef = useRef<number>(0);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 640);
@@ -339,35 +338,6 @@ export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) 
       prev >= filteredCards.length - 1 ? 0 : prev + 1
     );
   };
-
-  // Mouse Wheel navigation when cursor is inside the carousel stage
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-
-    const onWheel = (e: WheelEvent) => {
-      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      if (Math.abs(delta) < 10) return;
-      e.preventDefault();
-
-      const now = performance.now();
-      if (now - lastWheelRef.current < 280) return;
-      lastWheelRef.current = now;
-
-      if (delta > 0) {
-        setActiveIndex((prev) =>
-          prev >= filteredCards.length - 1 ? 0 : prev + 1
-        );
-      } else {
-        setActiveIndex((prev) =>
-          prev <= 0 ? filteredCards.length - 1 : prev - 1
-        );
-      }
-    };
-
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
-  }, [filteredCards.length]);
 
   // Keyboard Left / Right arrow navigation when carousel is in viewport
   useEffect(() => {
