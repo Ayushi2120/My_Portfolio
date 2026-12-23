@@ -56,7 +56,6 @@ export interface ShowcaseMediaItem {
 
 export interface CertificationItem {
   id: string;
-  emoji: string;
   title: string;
   issuer: string;
   assetPath: string;
@@ -362,28 +361,24 @@ export const SHOWCASE_REEL_DATA: ShowcaseMediaItem[] = [
 export const CERTIFICATIONS_DATA: CertificationItem[] = [
   {
     id: 'azure',
-    emoji: '☁️',
     title: 'AI-900 Azure AI Fundamentals',
     issuer: 'Microsoft Certified',
     assetPath: '/Certifications/Azure.png',
   },
   {
     id: 'AZ-900',
-    emoji: '🤖',
     title: 'AZ-900 Azure AI Fundamentals',
     issuer: 'Microsoft Certified',
     assetPath: '/Certifications/AZ-900.png',
   },
   {
     id: 'hackathon',
-    emoji: '🏆',
     title: 'Champions of Code Hackathon 2025',
     issuer: 'Microsoft Participation Certificate',
     assetPath: '/Certifications/Hackerthon.png',
   },
   {
     id: 'g2G',
-    emoji: '🏆',
     title: 'Power Bi Offer Letter',
     issuer: 'g2G',
     assetPath: '/Certifications/offer_Letter.pdf',
@@ -391,49 +386,42 @@ export const CERTIFICATIONS_DATA: CertificationItem[] = [
   },
   {
     id: 'pmi',
-    emoji: '📋',
     title: 'PMI Project Management Ready',
     issuer: 'Project Management Institute',
     assetPath: '/Certifications/Management.png',
   },
   {
     id: 'communication',
-    emoji: '💬',
     title: 'Professional Communication',
     issuer: 'Pearson & Certiport',
     assetPath: '/Certifications/PFCommunication.png',
   },
   {
     id: 'genai',
-    emoji: '🧠',
     title: 'Generative AI Workshop',
     issuer: 'GenAI & RAG Applications',
     assetPath: '/Certifications/GEN_AI.png',
   },
   {
     id: 'powerbi',
-    emoji: '📊',
     title: 'Power BI Workshop',
     issuer: 'Interactive Dashboards',
     assetPath: '/Certifications/PowerBi.png',
   },
   {
     id: 'ai',
-    emoji: '🤖',
     title: 'Artificial Intelligence',
     issuer: 'AI & Emerging Technologies',
     assetPath: '/Certifications/AI.png',
   },
   {
     id: 'cyber',
-    emoji: '🔐',
     title: 'Cyber Aware Yuva Program',
     issuer: 'Ministry of Electronics & IT',
     assetPath: '/Certifications/Cyber.png',
   },
   {
     id: 'LearnKey',
-    emoji: '📋',
     title: 'Professional Communication',
     issuer: 'LearnKey :Certificate of Completion',
     assetPath: '/Certifications/Communications.png',
@@ -443,49 +431,42 @@ export const CERTIFICATIONS_DATA: CertificationItem[] = [
 export const APPLIED_SKILLS_DATA: CertificationItem[] = [
   {
     id: 'azureai',
-    emoji: '🤖',
     title: 'Create an Intelligent Document Processing Solution',
     issuer: 'Azure AI Document Intelligence',
     assetPath: '/Applied Skills/AzureAI.png',
   },
   {
     id: 'automate',
-    emoji: '⚡',
     title: 'Create and Manage Automated Processes',
     issuer: 'Power Automate',
     assetPath: '/Applied Skills/Power_Automate.png',
   },
   {
     id: 'powerapps',
-    emoji: '📱',
     title: 'Create and Manage Canvas Apps',
     issuer: 'Power Apps',
     assetPath: '/Applied Skills/Power_Apps.png',
   },
   {
     id: 'azuretasks',
-    emoji: '☁️',
     title: 'Get Started with Azure Management Tasks',
     issuer: 'Microsoft Azure',
     assetPath: '/Applied Skills/Azure_Tasks.png',
   },
   {
     id: 'csharp',
-    emoji: '💻',
     title: 'Get Started with Classes, Properties & Methods',
     issuer: 'C# Fundamentals',
     assetPath: '/Applied Skills/CSharp.png',
   },
   {
     id: 'entra',
-    emoji: '🔐',
     title: 'Get Started with Identities & Access',
     issuer: 'Microsoft Entra',
     assetPath: '/Applied Skills/Microsoft_Entra.png',
   },
   {
     id: 'copilot',
-    emoji: '🛡️',
     title: 'Prepare Security & Compliance',
     issuer: 'Microsoft 365 Copilot',
     assetPath: '/Applied Skills/Copilot.png',
