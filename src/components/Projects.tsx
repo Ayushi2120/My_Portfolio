@@ -499,25 +499,6 @@ export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) 
           className="relative mx-auto h-[470px] w-full cursor-grab select-none touch-pan-y focus:outline-none active:cursor-grabbing sm:h-[510px] md:h-[530px]"
           style={{ perspective: '1400px' }}
         >
-          {/* Flanking Left / Right Arrow Buttons (Desktop & Tablet) */}
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label="Previous project"
-            className="absolute left-2 top-1/2 z-40 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[#303236] bg-[#111315]/90 text-[#F4F1EB] shadow-xl backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-[#B96D42] hover:text-[#D97736] md:flex"
-          >
-            <ChevronLeft className="h-6 w-6" />
-          </button>
-
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label="Next project"
-            className="absolute right-2 top-1/2 z-40 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[#303236] bg-[#111315]/90 text-[#F4F1EB] shadow-xl backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-[#B96D42] hover:text-[#D97736] md:flex"
-          >
-            <ChevronRight className="h-6 w-6" />
-          </button>
-
           <div
             className="relative h-full w-full transition-transform duration-150 ease-out"
             style={{
