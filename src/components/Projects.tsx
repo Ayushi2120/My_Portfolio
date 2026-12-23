@@ -1,6 +1,14 @@
-import { useMemo, useRef, useState, type MouseEvent } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, ExternalLink, Github, Image as ImageIcon, Play } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { motion } from 'framer-motion';
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Github,
+  Image as ImageIcon,
+  Play,
+} from 'lucide-react';
 import {
   PROJECTS_DATA,
   SHOWCASE_REEL_DATA,
@@ -32,79 +40,83 @@ interface UnifiedCardData {
   onViewMore: () => void;
 }
 
-function UnifiedProjectCard({
+function CoverFlowCard({
   card,
-  index,
+  offset,
+  isMobile,
+  onFocus,
 }: {
   card: UnifiedCardData;
-  index: number;
+  offset: number;
+  isMobile: boolean;
+  onFocus: () => void;
 }) {
-  const [spotlight, setSpotlight] = useState({
-    x: 50,
-    y: 50,
-    rx: 0,
-    ry: 0,
-    active: false,
-  });
-  const [hovered, setHovered] = useState(false);
+  const isCenter = offset === 0;
+  const absOffset = Math.abs(offset);
+  const isVisible = absOffset <= (isMobile ? 1 : 2);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [hovered, setHovered] = useState(false);
 
-  const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    setSpotlight({
-      x: nx * 100,
-      y: ny * 100,
-      rx: (0.5 - ny) * 6,
-      ry: (nx - 0.5) * 7,
-      active: true,
-    });
-  };
-
-  const handleEnter = () => {
-    setHovered(true);
-    videoRef.current?.play().catch(() => { });
-  };
-
-  const handleLeave = () => {
-    setHovered(false);
-    setSpotlight({ x: 50, y: 50, rx: 0, ry: 0, active: false });
-    if (videoRef.current) {
+  useEffect(() => {
+    if (!videoRef.current) return;
+    if (isCenter && hovered) {
+      videoRef.current.play().catch(() => {});
+    } else {
       videoRef.current.pause();
-      videoRef.current.currentTime = Number(card.seekTime) || 0.5;
+      if (!isCenter) {
+        videoRef.current.currentTime = Number(card.seekTime) || 0.5;
+      }
     }
-  };
+  }, [isCenter, hovered, card.seekTime]);
+
+  const xStep = isMobile ? 220 : 340;
+  const xPos = offset * xStep;
+  const zPos = isCenter ? 60 : -110 * absOffset;
+  const rotateY = isCenter ? 0 : offset > 0 ? -24 : 24;
+  const scale = isCenter ? 1 : absOffset === 1 ? 0.84 : 0.7;
+  const opacity = !isVisible ? 0 : isCenter ? 1 : absOffset === 1 ? 0.65 : 0.3;
+  const zIndex = 30 - absOffset * 10;
 
   return (
     <motion.article
-      layout
-      initial={{ opacity: 0, y: 20, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -10, scale: 0.97 }}
+      initial={false}
+      animate={{
+        x: xPos,
+        z: zPos,
+        rotateY,
+        scale,
+        opacity,
+      }}
       transition={{
-        duration: 0.38,
-        delay: (index % 4) * 0.05,
-        ease: [0.22, 1, 0.36, 1],
+        type: 'spring',
+        stiffness: 240,
+        damping: 28,
+        mass: 0.9,
       }}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
       style={{
-        transform: `perspective(900px) rotateX(${spotlight.rx}deg) rotateY(${spotlight.ry}deg)`,
+        zIndex,
+        transformStyle: 'preserve-3d',
+        pointerEvents: isVisible ? 'auto' : 'none',
       }}
-      className="glass-panel glass-panel-hover interactive-card group relative flex h-full flex-col overflow-hidden rounded-2xl transition-transform duration-300 ease-out"
+      onClick={() => {
+        if (!isCenter) onFocus();
+      }}
+      onMouseEnter={() => isCenter && setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className={`glass-panel group absolute left-1/2 top-0 -ml-[160px] flex w-[320px] flex-col overflow-hidden rounded-3xl transition-colors duration-300 sm:-ml-[220px] sm:w-[440px] md:-ml-[245px] md:w-[490px] ${
+        isCenter
+          ? 'border-[#B96D42]/80 shadow-[0_30px_80px_rgba(0,0,0,0.85),0_0_32px_rgba(217,119,54,0.12)]'
+          : 'cursor-pointer border-[#303236] hover:border-[#B96D42]/60'
+      }`}
     >
-      {/* Subtle copper cursor spotlight */}
-      <div
-        className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
-        style={{
-          opacity: spotlight.active ? 1 : 0,
-          background: `radial-gradient(320px circle at ${spotlight.x}% ${spotlight.y}%, rgba(217, 119, 54, 0.11), transparent 60%)`,
-        }}
-      />
+      {/* Subtle copper top reflection on center card */}
+      {isCenter && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[#D97736]/75 to-transparent"
+        />
+      )}
 
-      {/* Uniform 16:9 Media Preview */}
+      {/* 16:9 Project Thumbnail / Video Preview */}
       <div className="relative aspect-video w-full shrink-0 overflow-hidden border-b border-[#303236] bg-[#111315]">
         {card.mediaType === 'video' ? (
           <video
@@ -127,41 +139,54 @@ function UnifiedProjectCard({
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#17191C]/85 via-transparent to-transparent" />
 
-        <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-md border border-[#303236] bg-[#08090A]/80 px-2 py-0.5 font-mono text-[10px] tracking-wider text-[#F4F1EB] backdrop-blur-md">
+        <div className="absolute left-3.5 top-3.5 flex items-center gap-1.5 rounded-md border border-[#303236] bg-[#08090A]/80 px-2.5 py-1 font-mono text-[10px] tracking-wider text-[#F4F1EB] backdrop-blur-md">
           <span
-            className={`h-1.5 w-1.5 rounded-full ${hovered && card.mediaType === 'video'
-              ? 'animate-ping bg-[#D97736]'
-              : 'bg-[#B96D42]'
-              }`}
+            className={`h-1.5 w-1.5 rounded-full ${
+              isCenter && hovered && card.mediaType === 'video'
+                ? 'animate-ping bg-[#D97736]'
+                : 'bg-[#B96D42]'
+            }`}
           />
           <span>
-            {card.mediaType === 'video' ? (hovered ? 'PLAYING' : 'VIDEO') : 'IMAGE'}
+            {card.mediaType === 'video'
+              ? isCenter && hovered
+                ? 'PLAYING'
+                : 'VIDEO'
+              : 'IMAGE'}
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={card.onViewMore}
-          aria-label={`Preview ${card.title}`}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[#303236] bg-[#08090A]/80 text-[#D97736] backdrop-blur-md transition-transform duration-300 group-hover:scale-110 group-hover:border-[#B96D42]"
-        >
-          {card.mediaType === 'video' ? (
-            <Play className="h-3.5 w-3.5 fill-current" />
-          ) : (
-            <ImageIcon className="h-3.5 w-3.5" />
-          )}
-        </button>
+        {isCenter && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              card.onViewMore();
+            }}
+            aria-label={`Preview ${card.title}`}
+            className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-[#303236] bg-[#08090A]/80 text-[#D97736] backdrop-blur-md transition-transform duration-300 hover:scale-110 hover:border-[#B96D42]"
+          >
+            {card.mediaType === 'video' ? (
+              <Play className="h-4 w-4 fill-current" />
+            ) : (
+              <ImageIcon className="h-4 w-4" />
+            )}
+          </button>
+        )}
       </div>
 
-      {/* Uniform Card Body */}
-      <div className="relative z-10 flex flex-1 flex-col p-5">
-        <h3 className="line-clamp-1 font-display text-base font-bold tracking-wide text-[#F4F1EB] transition-colors group-hover:text-[#D97736]">
-          {card.title}
-        </h3>
-        <p className="mt-1 line-clamp-1 font-mono text-[11px] font-medium tracking-wider text-[#D97736]">
-          {card.category}
-        </p>
-        <p className="mt-3 line-clamp-3 min-h-[3.75rem] text-xs leading-relaxed text-[#A5A5A5] sm:text-[13px]">
+      {/* Card Information */}
+      <div className="relative z-10 flex flex-1 flex-col p-5 sm:p-6">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="line-clamp-1 font-display text-lg font-bold tracking-wide text-[#F4F1EB] sm:text-xl">
+            {card.title}
+          </h3>
+          <span className="shrink-0 font-mono text-[11px] font-medium tracking-wider text-[#D97736]">
+            {card.category}
+          </span>
+        </div>
+
+        <p className="mt-2.5 line-clamp-2 min-h-[2.6rem] text-xs leading-relaxed text-[#A5A5A5] sm:text-sm">
           {card.description}
         </p>
 
@@ -169,24 +194,30 @@ function UnifiedProjectCard({
           {card.tech.slice(0, 4).map((t) => (
             <span
               key={t}
-              className="rounded-md border border-[#303236] bg-[#111315] px-2 py-0.5 font-mono text-[10px] text-[#A5A5A5]"
+              className="rounded-md border border-[#303236] bg-[#111315] px-2.5 py-0.5 font-mono text-[10px] text-[#A5A5A5]"
             >
               {t}
             </span>
           ))}
         </div>
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-5">
-          <div className="flex items-center gap-1.5">
+        {/* Action Buttons */}
+        <div
+          className={`mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#303236] pt-4 ${
+            !isCenter ? 'pointer-events-none opacity-60' : ''
+          }`}
+        >
+          <div className="flex items-center gap-2">
             {card.liveUrl && (
               <a
                 href={card.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-xl border border-[#B96D42]/60 bg-[#D97736]/15 px-2.5 py-2 font-display text-[10px] font-bold tracking-wider text-[#D97736] transition-all duration-200 hover:bg-[#D97736] hover:text-[#08090A]"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#D97736] px-3.5 py-2 font-display text-[10px] font-bold tracking-wider text-[#08090A] transition-colors hover:bg-[#B96D42]"
               >
                 <ExternalLink className="h-3 w-3" />
-                <span>LIVE</span>
+                <span>LIVE DEMO</span>
               </a>
             )}
             {card.githubUrl && (
@@ -194,7 +225,8 @@ function UnifiedProjectCard({
                 href={card.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-xl border border-[#303236] bg-[#111315] px-2.5 py-2 font-display text-[10px] font-semibold tracking-wider text-[#F4F1EB] transition-all duration-200 hover:border-[#B96D42] hover:text-[#D97736]"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#303236] bg-[#111315] px-3.5 py-2 font-display text-[10px] font-semibold tracking-wider text-[#F4F1EB] transition-colors hover:border-[#B96D42] hover:text-[#D97736]"
               >
                 <Github className="h-3.5 w-3.5" />
                 <span>GITHUB</span>
@@ -204,8 +236,11 @@ function UnifiedProjectCard({
 
           <button
             type="button"
-            onClick={card.onViewMore}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#B96D42]/60 bg-[#111315] px-3 py-2 font-display text-[10px] font-bold tracking-[0.12em] text-[#F4F1EB] transition-all duration-200 hover:border-[#D97736] hover:bg-[#D97736] hover:text-[#08090A]"
+            onClick={(e) => {
+              e.stopPropagation();
+              card.onViewMore();
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#B96D42]/60 bg-[#111315] px-3.5 py-2 font-display text-[10px] font-bold tracking-[0.12em] text-[#F4F1EB] transition-colors hover:border-[#D97736] hover:bg-[#D97736] hover:text-[#08090A]"
           >
             <span>VIEW MORE</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -218,6 +253,16 @@ function UnifiedProjectCard({
 
 export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) {
   const [activeCategory, setActiveCategory] = useState<WorkCategory>('ALL');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+  const dragStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 640);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
   const allCards = useMemo<UnifiedCardData[]>(() => {
     const featured: UnifiedCardData[] = PROJECTS_DATA.map((p) => ({
@@ -274,8 +319,41 @@ export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) 
     [activeCategory, allCards]
   );
 
+  // Reset index cleanly when switching filters
+  const handleSelectCategory = (cat: WorkCategory) => {
+    setActiveCategory(cat);
+    setActiveIndex(0);
+  };
+
+  const goPrev = () => {
+    setActiveIndex((prev) =>
+      prev <= 0 ? filteredCards.length - 1 : prev - 1
+    );
+  };
+
+  const goNext = () => {
+    setActiveIndex((prev) =>
+      prev >= filteredCards.length - 1 ? 0 : prev + 1
+    );
+  };
+
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('a, button')) return;
+    dragStartX.current = e.clientX;
+  };
+
+  const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (dragStartX.current === null) return;
+    const delta = e.clientX - dragStartX.current;
+    dragStartX.current = null;
+    if (delta > 45) goPrev();
+    else if (delta < -45) goNext();
+  };
+
+  const safeIndex = Math.min(activeIndex, Math.max(0, filteredCards.length - 1));
+
   return (
-    <section id="projects" className="relative py-24 sm:py-32">
+    <section id="projects" className="relative overflow-hidden py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <div className="mb-10 flex flex-col items-center text-center">
@@ -297,11 +375,12 @@ export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) 
                   <button
                     key={cat}
                     type="button"
-                    onClick={() => setActiveCategory(cat)}
-                    className={`relative rounded-xl px-4 py-2.5 font-display text-xs font-semibold tracking-[0.12em] transition-colors duration-200 ${isActive
-                      ? 'text-[#F4F1EB]'
-                      : 'text-[#A5A5A5] hover:text-[#F4F1EB]'
-                      }`}
+                    onClick={() => handleSelectCategory(cat)}
+                    className={`relative rounded-xl px-4 py-2.5 font-display text-xs font-semibold tracking-[0.12em] transition-colors duration-200 ${
+                      isActive
+                        ? 'text-[#F4F1EB]'
+                        : 'text-[#A5A5A5] hover:text-[#F4F1EB]'
+                    }`}
                   >
                     {isActive && (
                       <motion.span
@@ -313,10 +392,11 @@ export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) 
                     <span className="relative z-10 flex items-center gap-2">
                       <span>{cat}</span>
                       <span
-                        className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${isActive
-                          ? 'bg-[#D97736]/20 text-[#D97736]'
-                          : 'bg-[#08090A]/70 text-[#A5A5A5]'
-                          }`}
+                        className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
+                          isActive
+                            ? 'bg-[#D97736]/20 text-[#D97736]'
+                            : 'bg-[#08090A]/70 text-[#A5A5A5]'
+                        }`}
                       >
                         {count}
                       </span>
@@ -335,21 +415,76 @@ export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) 
           </div>
         </Reveal>
 
-        {/* Unified 4-Column Uniform Project Grid */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        {/* 3D Cover Flow Carousel Stage */}
+        <div
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => {
+            dragStartX.current = null;
+          }}
+          className="relative mx-auto h-[470px] w-full select-none touch-pan-y sm:h-[510px] md:h-[530px]"
+          style={{ perspective: '1400px' }}
         >
-          <AnimatePresence mode="popLayout">
+          <div
+            className="relative h-full w-full"
+            style={{ transformStyle: 'preserve-3d' }}
+          >
             {filteredCards.map((card, idx) => (
-              <UnifiedProjectCard
-                key={card.id}
+              <CoverFlowCard
+                key={`${activeCategory}-${card.id}`}
                 card={card}
-                index={idx}
+                offset={idx - safeIndex}
+                isMobile={isMobile}
+                onFocus={() => setActiveIndex(idx)}
               />
             ))}
-          </AnimatePresence>
-        </motion.div>
+          </div>
+        </div>
+
+        {/* Carousel Controls: Arrows + Pagination Dots + Counter */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-5">
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous project"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#303236] bg-[#17191C] text-[#F4F1EB] transition-all duration-200 hover:border-[#B96D42] hover:text-[#D97736]"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+
+          <div className="flex items-center gap-2">
+            {filteredCards.map((card, idx) => {
+              const active = idx === safeIndex;
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  aria-label={`Select ${card.title}`}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    active
+                      ? 'w-7 bg-[#D97736]'
+                      : 'w-2 bg-[#303236] hover:bg-[#B96D42]/60'
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next project"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#303236] bg-[#17191C] text-[#F4F1EB] transition-all duration-200 hover:border-[#B96D42] hover:text-[#D97736]"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+
+          <span className="ml-2 font-mono text-xs tracking-widest text-[#A5A5A5]">
+            {String(safeIndex + 1).padStart(2, '0')} /{' '}
+            {String(filteredCards.length).padStart(2, '0')}
+          </span>
+        </div>
       </div>
     </section>
   );
