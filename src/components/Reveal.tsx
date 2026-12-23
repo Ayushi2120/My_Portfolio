@@ -18,21 +18,21 @@ export function Reveal({
 }: RevealProps) {
   const initial =
     direction === 'left'
-      ? { opacity: 0, x: -32, y: 0, scale: 1 }
+      ? { opacity: 0, x: -18, y: 0, scale: 1 }
       : direction === 'right'
-        ? { opacity: 0, x: 32, y: 0, scale: 1 }
+        ? { opacity: 0, x: 18, y: 0, scale: 1 }
         : direction === 'depth'
-          ? { opacity: 0, x: 0, y: 28, scale: 0.96 }
-          : { opacity: 0, x: 0, y: 26, scale: 1 };
+          ? { opacity: 0, x: 0, y: 14, scale: 0.98 }
+          : { opacity: 0, x: 0, y: 14, scale: 1 };
 
   return (
     <motion.div
       initial={initial}
       whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 0.1 }}
       transition={{
-        duration: 0.65,
-        delay: delayMs / 1000,
+        duration: 0.48,
+        delay: Math.min(delayMs, 240) / 1000,
         ease: [0.22, 1, 0.36, 1],
       }}
       className={className}

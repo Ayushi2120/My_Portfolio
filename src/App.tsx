@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { About } from './components/About';
 import { Certifications } from './components/Certifications';
@@ -6,15 +6,7 @@ import { Contact } from './components/Contact';
 import { CustomCursor } from './components/CustomCursor';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
-import {
-  CertificateModal,
-  DemoModal,
-  ProjectModal,
-  ReelMediaModal,
-  ResumeModal,
-} from './components/Modals';
 import { Navbar } from './components/Navbar';
-import { NeuralBackground } from './components/NeuralBackground';
 import { Projects } from './components/Projects';
 import { Skills } from './components/Skills';
 import { Social } from './components/Social';
@@ -24,6 +16,28 @@ import {
   type ProjectItem,
   type ShowcaseMediaItem,
 } from './data/portfolioData';
+
+const NeuralBackground = lazy(() =>
+  import('./components/NeuralBackground').then((m) => ({
+    default: m.NeuralBackground,
+  }))
+);
+
+const ProjectModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.ProjectModal }))
+);
+const DemoModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.DemoModal }))
+);
+const ReelMediaModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.ReelMediaModal }))
+);
+const CertificateModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.CertificateModal }))
+);
+const ResumeModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.ResumeModal }))
+);
 
 export function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
@@ -37,44 +51,51 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-[#08090A] text-[#F4F1EB]">
-      <CustomCursor />
-      <NeuralBackground />
-      <Navbar />
+        <CustomCursor />
+        <Suspense fallback={null}>
+          <NeuralBackground />
+        </Suspense>
+        <Navbar />
 
-      <main className="relative z-10">
-        <Hero />
-        <About />
-        <Projects
-          onSelectProject={setSelectedProject}
-          onSelectReelMedia={setSelectedReelItem}
-        />
-        <Skills />
-        <Certifications onSelectItem={setSelectedCredential} />
-        <Social />
-        <Contact onOpenResume={() => setResumeOpen(true)} />
-      </main>
+        <main className="relative z-10">
+          <Hero />
+          <About />
+          <Projects
+            onSelectProject={setSelectedProject}
+            onSelectReelMedia={setSelectedReelItem}
+          />
+          <Skills />
+          <Certifications onSelectItem={setSelectedCredential} />
+          <Social />
+          <Contact onOpenResume={() => setResumeOpen(true)} />
+        </main>
 
-      <Footer />
+        <Footer />
 
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-        onWatchDemo={(url) => setDemoVideoUrl(url)}
-      />
-      <DemoModal videoUrl={demoVideoUrl} onClose={() => setDemoVideoUrl(null)} />
-      <ReelMediaModal
-        item={selectedReelItem}
-        onClose={() => setSelectedReelItem(null)}
-      />
-      <CertificateModal
-        item={selectedCredential}
-        onClose={() => setSelectedCredential(null)}
-      />
-      <ResumeModal
-        open={resumeOpen}
-        resumePath={CONTACT_DATA.resumePath}
-        onClose={() => setResumeOpen(false)}
-      />
+        <Suspense fallback={null}>
+          <ProjectModal
+            project={selectedProject}
+            onClose={() => setSelectedProject(null)}
+            onWatchDemo={(url) => setDemoVideoUrl(url)}
+          />
+          <DemoModal
+            videoUrl={demoVideoUrl}
+            onClose={() => setDemoVideoUrl(null)}
+          />
+          <ReelMediaModal
+            item={selectedReelItem}
+            onClose={() => setSelectedReelItem(null)}
+          />
+          <CertificateModal
+            item={selectedCredential}
+            onClose={() => setSelectedCredential(null)}
+          />
+          <ResumeModal
+            open={resumeOpen}
+            resumePath={CONTACT_DATA.resumePath}
+            onClose={() => setResumeOpen(false)}
+          />
+        </Suspense>
       </div>
     </MotionConfig>
   );

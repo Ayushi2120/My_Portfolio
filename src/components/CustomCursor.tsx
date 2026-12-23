@@ -12,7 +12,6 @@ export function CustomCursor() {
     if (!mediaQuery.matches) return;
 
     setEnabled(true);
-    document.body.classList.add('custom-cursor-enabled');
 
     let mouseX = window.innerWidth / 2;
     let mouseY = window.innerHeight / 2;
@@ -68,18 +67,16 @@ export function CustomCursor() {
         className="fixed left-0 top-0 -ml-5 -mt-5 transition-opacity duration-200"
       >
         <div
-          className={`h-10 w-10 rounded-full border transition-all duration-200 ${
-            hovering
-              ? 'scale-150 border-[#D97736]/80 bg-[#D97736]/10 shadow-[0_0_18px_rgba(217,119,54,0.25)]'
-              : 'scale-100 border-[#B96D42]/45 bg-transparent'
-          } ${pressed ? 'scale-90' : ''}`}
+          className={`h-10 w-10 rounded-full border transition-all duration-200 ${hovering
+            ? 'scale-150 border-[#D97736]/80 bg-[#D97736]/10 shadow-[0_0_18px_rgba(217,119,54,0.25)]'
+            : 'scale-100 border-[#B96D42]/45 bg-transparent'
+            } ${pressed ? 'scale-90' : ''}`}
         />
       </div>
       <div ref={dotRef} className="fixed left-0 top-0 -ml-1 -mt-1">
         <div
-          className={`h-2 w-2 rounded-full bg-[#D97736] shadow-[0_0_10px_rgba(217,119,54,0.75)] transition-transform duration-150 ${
-            hovering ? 'scale-125 bg-[#F4F1EB]' : 'scale-100'
-          }`}
+          className={`h-2 w-2 rounded-full bg-[#D97736] shadow-[0_0_10px_rgba(217,119,54,0.75)] transition-transform duration-150 ${hovering ? 'scale-125 bg-[#F4F1EB]' : 'scale-100'
+            }`}
         />
       </div>
     </div>

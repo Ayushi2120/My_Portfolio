@@ -47,11 +47,10 @@ export function Social() {
     <section id="social" className="relative py-24 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
-          <div className="mb-14 flex flex-col items-center text-center">
+          <div className="mb-12 flex flex-col items-start">
             <h2 className="font-display text-3xl font-extrabold tracking-wider text-[#F4F1EB] sm:text-5xl">
               FIND ME <span className="text-accent-copper">ONLINE</span>
             </h2>
-            <div className="mt-4 h-1 w-24 rounded-full bg-gradient-to-r from-[#D97736] via-[#B96D42] to-[#96552F]" />
           </div>
         </Reveal>
 
@@ -62,7 +61,7 @@ export function Social() {
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="glass-panel glass-panel-hover interactive-card group flex items-center justify-between gap-4 rounded-2xl p-5"
+                className="interactive-card group flex items-center justify-between gap-4 rounded-xl border border-[#303236]/80 bg-[#111315]/70 p-5 backdrop-blur-sm transition-colors duration-200 hover:border-[#B96D42]/80 hover:bg-[#17191C]/90"
               >
                 <div className="flex min-w-0 items-center gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#303236] bg-[#111315] text-[#D97736] transition-colors group-hover:border-[#B96D42]">

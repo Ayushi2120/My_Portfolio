@@ -69,7 +69,7 @@ function CoverFlowCard({
     }
   }, [isCenter, hovered, card.seekTime]);
 
-  const xStep = isMobile ? 220 : 340;
+  const xStep = isMobile ? 190 : 340;
   const xPos = offset * xStep;
   const zPos = isCenter ? 60 : -110 * absOffset;
   const rotateY = isCenter ? 0 : offset > 0 ? -24 : 24;
@@ -103,7 +103,7 @@ function CoverFlowCard({
       }}
       onMouseEnter={() => isCenter && setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`glass-panel group absolute left-1/2 top-0 -ml-[160px] flex w-[320px] flex-col overflow-hidden rounded-3xl transition-colors duration-300 sm:-ml-[220px] sm:w-[440px] md:-ml-[245px] md:w-[490px] ${
+      className={`glass-panel group absolute left-1/2 top-0 -ml-[140px] flex w-[280px] flex-col overflow-hidden rounded-3xl transition-colors duration-300 sm:-ml-[220px] sm:w-[440px] md:-ml-[245px] md:w-[490px] ${
         isCenter
           ? 'border-[#B96D42]/80 shadow-[0_30px_80px_rgba(0,0,0,0.85),0_0_32px_rgba(217,119,54,0.12)]'
           : 'cursor-pointer border-[#303236] hover:border-[#B96D42]/60'
@@ -186,7 +186,7 @@ function CoverFlowCard({
           </span>
         </div>
 
-        <p className="mt-2.5 line-clamp-2 min-h-[2.6rem] text-xs leading-relaxed text-[#A5A5A5] sm:text-sm">
+        <p className="mt-2.5 line-clamp-3 min-h-[3.75rem] text-xs leading-relaxed text-[#A5A5A5] sm:text-sm">
           {card.description}
         </p>
 
@@ -240,7 +240,7 @@ function CoverFlowCard({
               e.stopPropagation();
               card.onViewMore();
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#B96D42]/60 bg-[#111315] px-3.5 py-2 font-display text-[10px] font-bold tracking-[0.12em] text-[#F4F1EB] transition-colors hover:border-[#D97736] hover:bg-[#D97736] hover:text-[#08090A]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#B96D42]/60 bg-[#111315] px-3.5 py-2 font-display text-[10px] font-bold tracking-[0.12em] text-[#F4F1EB] transition-colors hover:border-[#D97736] hover:bg-[#D97736]/12 hover:text-[#D97736]"
           >
             <span>VIEW MORE</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -399,7 +399,6 @@ export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) 
             <h2 className="font-display text-3xl font-extrabold tracking-wider text-[#F4F1EB] sm:text-5xl">
               FEATURED <span className="text-accent-copper">WORK</span>
             </h2>
-            <div className="mt-4 h-1 w-24 rounded-full bg-gradient-to-r from-[#D97736] via-[#B96D42] to-[#96552F]" />
           </div>
         </Reveal>
 
@@ -466,7 +465,7 @@ export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) 
             dragStartX.current = null;
             setDragOffset(0);
           }}
-          className="relative mx-auto h-[470px] w-full cursor-grab select-none touch-pan-y focus:outline-none active:cursor-grabbing sm:h-[510px] md:h-[530px]"
+          className="relative mx-auto h-[500px] w-full cursor-grab select-none touch-pan-y focus:outline-none active:cursor-grabbing sm:h-[530px] md:h-[550px]"
           style={{ perspective: '1400px' }}
         >
           <div

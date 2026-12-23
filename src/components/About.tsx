@@ -7,24 +7,23 @@ export function About() {
     <section id="about" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
-          <div className="mb-14 flex flex-col items-center text-center">
+          <div className="mb-12 flex flex-col items-start">
             <h2 className="font-display text-3xl font-extrabold tracking-wider text-[#F4F1EB] sm:text-5xl">
               WHO <span className="text-accent-copper">AM I</span>
             </h2>
-            <div className="mt-4 h-1 w-24 rounded-full bg-gradient-to-r from-[#D97736] via-[#B96D42] to-[#96552F]" />
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          {/* Left Column: Authentic AR/VR Project Visuals (No fantasy or AI stock art) */}
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Authentic AR/VR Project Visuals */}
           <Reveal direction="left" className="lg:col-span-5" delayMs={80}>
-            <div className="glass-panel hud-corners rounded-3xl p-5 sm:p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#D97736]">
-                  AR / VR PROJECT CAPTURES
+            <div className="rounded-2xl border border-[#303236]/80 bg-[#111315]/70 p-4 backdrop-blur-sm sm:p-5">
+              <div className="mb-3.5 flex items-center justify-between border-b border-[#303236]/60 pb-2.5">
+                <span className="font-mono text-xs font-medium text-[#D97736]">
+                  AR / VR Project Captures
                 </span>
-                <span className="font-mono text-[10px] tracking-wider text-[#A5A5A5]">
-                  UNITY · XR
+                <span className="font-mono text-[11px] text-[#A5A5A5]">
+                  Unity · XR
                 </span>
               </div>
 
@@ -61,11 +60,9 @@ export function About() {
             </div>
           </Reveal>
 
-          {/* Right Column: Clean, Authentic Profile Narrative */}
+          {/* Right Column: Open Editorial Narrative */}
           <Reveal direction="right" className="lg:col-span-7" delayMs={140}>
-            <div className="glass-panel hud-corners relative overflow-hidden rounded-3xl p-7 sm:p-9">
-              <div className="pointer-events-none absolute right-0 top-0 h-36 w-36 rounded-full bg-[#D97736]/[0.05] blur-3xl" />
-
+            <div className="relative border-l border-[#B96D42]/40 pl-6 sm:pl-8">
               <h3 className="font-display text-2xl font-bold text-[#F4F1EB] sm:text-3xl">
                 {ABOUT_DATA.headingPrefix}{' '}
                 <span className="text-accent-copper">{ABOUT_DATA.headingAccent}</span>
@@ -78,7 +75,7 @@ export function About() {
               </div>
 
               {/* Verified Education */}
-              <div className="mt-6 flex items-start gap-3.5 rounded-2xl border border-[#303236] bg-[#111315] p-4">
+              <div className="mt-6 flex items-start gap-3.5 rounded-xl border border-[#303236]/80 bg-[#111315]/75 p-4">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#303236] bg-[#17191C] text-[#D97736]">
                   <GraduationCap className="h-5 w-5" />
                 </div>
