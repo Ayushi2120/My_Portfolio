@@ -255,7 +255,10 @@ export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) 
   const [activeCategory, setActiveCategory] = useState<WorkCategory>('ALL');
   const [activeIndex, setActiveIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const stageRef = useRef<HTMLDivElement>(null);
   const dragStartX = useRef<number | null>(null);
+  const lastWheelRef = useRef<number>(0);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 640);
@@ -337,17 +340,83 @@ export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) 
     );
   };
 
+  // Mouse Wheel navigation when cursor is inside the carousel stage
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+
+    const onWheel = (e: WheelEvent) => {
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(delta) < 10) return;
+      e.preventDefault();
+
+      const now = performance.now();
+      if (now - lastWheelRef.current < 280) return;
+      lastWheelRef.current = now;
+
+      if (delta > 0) {
+        setActiveIndex((prev) =>
+          prev >= filteredCards.length - 1 ? 0 : prev + 1
+        );
+      } else {
+        setActiveIndex((prev) =>
+          prev <= 0 ? filteredCards.length - 1 : prev - 1
+        );
+      }
+    };
+
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [filteredCards.length]);
+
+  // Keyboard Left / Right arrow navigation when carousel is in viewport
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+
+      const el = stageRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const inView = rect.top < window.innerHeight && rect.bottom > 0;
+      if (!inView) return;
+
+      e.preventDefault();
+      if (e.key === 'ArrowRight') {
+        setActiveIndex((prev) =>
+          prev >= filteredCards.length - 1 ? 0 : prev + 1
+        );
+      } else {
+        setActiveIndex((prev) =>
+          prev <= 0 ? filteredCards.length - 1 : prev - 1
+        );
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [filteredCards.length]);
+
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('a, button')) return;
     dragStartX.current = e.clientX;
+    setDragOffset(0);
+  };
+
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (dragStartX.current === null) return;
+    const delta = e.clientX - dragStartX.current;
+    setDragOffset(Math.max(-60, Math.min(60, delta * 0.25)));
   };
 
   const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
     if (dragStartX.current === null) return;
     const delta = e.clientX - dragStartX.current;
     dragStartX.current = null;
-    if (delta > 45) goPrev();
-    else if (delta < -45) goNext();
+    setDragOffset(0);
+    if (delta > 40) goPrev();
+    else if (delta < -40) goNext();
   };
 
   const safeIndex = Math.min(activeIndex, Math.max(0, filteredCards.length - 1));
@@ -417,17 +486,44 @@ export function Projects({ onSelectProject, onSelectReelMedia }: ProjectsProps) 
 
         {/* 3D Cover Flow Carousel Stage */}
         <div
+          ref={stageRef}
+          tabIndex={0}
+          aria-label="Projects 3D Cover Flow Carousel"
           onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={() => {
             dragStartX.current = null;
+            setDragOffset(0);
           }}
-          className="relative mx-auto h-[470px] w-full select-none touch-pan-y sm:h-[510px] md:h-[530px]"
+          className="relative mx-auto h-[470px] w-full cursor-grab select-none touch-pan-y focus:outline-none active:cursor-grabbing sm:h-[510px] md:h-[530px]"
           style={{ perspective: '1400px' }}
         >
+          {/* Flanking Left / Right Arrow Buttons (Desktop & Tablet) */}
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous project"
+            className="absolute left-2 top-1/2 z-40 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[#303236] bg-[#111315]/90 text-[#F4F1EB] shadow-xl backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-[#B96D42] hover:text-[#D97736] md:flex"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next project"
+            className="absolute right-2 top-1/2 z-40 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[#303236] bg-[#111315]/90 text-[#F4F1EB] shadow-xl backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-[#B96D42] hover:text-[#D97736] md:flex"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </button>
+
           <div
-            className="relative h-full w-full"
-            style={{ transformStyle: 'preserve-3d' }}
+            className="relative h-full w-full transition-transform duration-150 ease-out"
+            style={{
+              transformStyle: 'preserve-3d',
+              transform: `translateX(${dragOffset}px)`,
+            }}
           >
             {filteredCards.map((card, idx) => (
               <CoverFlowCard
